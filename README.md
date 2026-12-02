@@ -1,9 +1,5 @@
 # CardioIA — Treino, Calibração e Diagnóstico Top-2 (5 Hipóteses Iniciais → 2 Prováveis)
 
-Este repositório contém o pipeline de visão computacional e aprendizado profundo (*Deep Learning*) em **PyTorch** para classificação multirrótulo de radiografias de tórax (baseado no dataset NIH ChestX-ray / `Data_Entry_2017.csv`). O sistema combina dados visuais das imagens com metadados clínicos (idade do paciente e proporção da imagem) para gerar hipóteses diagnósticas calibradas.
-
-> **Aviso de Governança:** Este projeto é um protótipo educacional e de apoio à decisão, não substituindo avaliação médica profissional.
-
 ---
 
 ## 📋 Visão Geral do Pipeline
@@ -129,7 +125,3 @@ Ao final do pipeline, os seguintes artefatos são exportados na pasta do projeto
 * `resultados_comparativos_acuracia.csv`, `metricas_por_patologia.csv` e `matriz_confusao.csv`: Métricas referentes exclusivamente ao conjunto de validação.
 
 ---
-
-## 🛠️ Requisitos e Execução
-
-```bash
