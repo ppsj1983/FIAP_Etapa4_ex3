@@ -31,6 +31,14 @@ O código executa um fluxo completo dividido em 5 etapas principais:
 3. **Arquitetura Multimodal (CNN + Metadados):** Extrai características visuais via *backbone* pré-treinado (`resnet34`, `densenet121` ou `resnet18`) e concatena com metadados normalizados (`idade` e `proporção`) antes da camada classificadora.
 4. **Treinamento em Duas Fases e Calibração:** Treina a rede em duas etapas (aquecimento da *head* + *fine-tuning* fino) e otimiza limiares de decisão individuais por patologia com base no F1-Score.
 5. **Inferência em Funil (5 Hipóteses → 2 Prováveis):** Avalia a base completa a partir do checkpoint salvo (`.pth`), ranqueando 5 hipóteses iniciais e filtrando as 2 mais prováveis para o diagnóstico final.
+6. **Exemplos de Radiografias Analisadas (Dataset):**
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/7acb6042-384b-4a55-b767-cd2011a4c03f" alt="00000003_000" width="19%" />
+  <img src="https://github.com/user-attachments/assets/39dfdc06-2cd9-4947-afca-236a0513995d" alt="00000013_000" width="19%" />
+  <img src="https://github.com/user-attachments/assets/4b3df9a1-ac71-47fe-b253-1ec1596caae2" alt="00000116_000" width="19%" />
+  <img src="https://github.com/user-attachments/assets/c343e07b-97a6-43e8-9427-6c7a62ffc8f0" alt="00000150_000" width="19%" />
+  <img src="https://github.com/user-attachments/assets/fd58456c-47c6-490e-a4ef-4c79634eb798" alt="00000193_000" width="19%" />
+</p>
 
 ---
 
