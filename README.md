@@ -1,3 +1,27 @@
+# FIAP - Faculdade de Informática e Administração Paulista
+
+<p align="center">
+<img width="600" height="150" alt="Image" src="https://github.com/user-attachments/assets/5746c27f-0276-4eb3-b7da-6f249578a58d" /></a>
+</p>
+
+<br>
+
+# 🎓 Graduação ON em Inteligência Artificial  
+## 📚  CHALLENGE INTELLIWAY
+
+## 👨‍🎓 Integrantes: 
+- <a href="https://www.linkedin.com/in/paulo-pereira-de-souza-junior-mba-msc-0b497825/">Paulo Pereira de Souza Junior</a>
+
+## 👨‍🎓 Apresentacao: 
+- <a href="https://youtu.be/xR4rtQ4Wquw">Video Apresentação - YOUTUBE</a>
+
+## 👩🏻‍💻 CO objetivo deste Challenge é desenvolver um serviço de segurança, independente e consumido por API, capaz de detectar tentativas de prompt injection em Português do Brasil e devolver uma decisão clara para o sistema que o consulta
+
+## 👩🏻‍💻 Linha de Pesquisa: Segurança de IA
+ 
+## 👩🏻‍💻 Sprint 2,  deverá ser entregue a segunda etapa do projeto, correspondente à construção do motor de detecção e da primeira versão da API. O objetivo desta entrega é demonstrar que o grupo transformou o planejamento da Sprint 1 em um motor treinado, avaliado e consumível por API, com evidências mensuráveis de desempenho em PT-BR.
+
+
 # CardioIA — Treino, Calibração e Diagnóstico Top-2 (5 Hipóteses Iniciais → 2 Prováveis)
 
 ---
