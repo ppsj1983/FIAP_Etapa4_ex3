@@ -1,0 +1,140 @@
+# CardioIA — Treino, Calibração e Diagnóstico Top-2 (5 Hipóteses Iniciais → 2 Prováveis)
+
+![Python](https://shields.io)
+![PyTorch](https://shields.io)
+![Scikit-Learn](https://shields.io)
+![Status](https://shields.io)
+
+Este repositório contém o pipeline de visão computacional e aprendizado profundo (*Deep Learning*) em **PyTorch** para classificação multirrótulo de radiografias de tórax (baseado no dataset NIH ChestX-ray / `Data_Entry_2017.csv`). O sistema combina dados visuais das imagens com metadados clínicos (idade do paciente e proporção da imagem) para gerar hipóteses diagnósticas calibradas.
+
+> **Aviso de Governança:** Este projeto é um protótipo educacional e de apoio à decisão, não substituindo avaliação médica profissional.
+
+---
+
+## 📋 Visão Geral do Pipeline
+
+O código executa um fluxo completo dividido em 5 etapas principais:
+1. **Preparação e Cruzamento de Dados:** Lê o arquivo `Data_Entry_2017.csv`, cruza com as imagens `.png` disponíveis na pasta local, filtra patologias com suporte mínimo e constrói vetores binários multirrótulo para 15 classes.
+2. **Prevenção de Vazamento de Dados (*Data Leakage*):** Utiliza `GroupShuffleSplit` agrupado por `paciente_numero` (80% treino / 20% validação), garantindo que exames do mesmo paciente não apareçam simultaneamente no treino e na validação.
+3. **Arquitetura Multimodal (CNN + Metadados):** Extrai características visuais via *backbone* pré-treinado (`resnet34`, `densenet121` ou `resnet18`) e concatena com metadados normalizados (`idade` e `proporção`) antes da camada classificadora.
+4. **Treinamento em Duas Fases e Calibração:** Treina a rede em duas etapas (aquecimento da *head* + *fine-tuning* fino) e otimiza limiares de decisão individuais por patologia com base no F1-Score.
+5. **Inferência em Funil (5 Hipóteses → 2 Prováveis):** Avalia a base completa a partir do checkpoint salvo (`.pth`), ranqueando 5 hipóteses iniciais e filtrando as 2 mais prováveis para o diagnóstico final.
+
+---
+
+## 🔄 Arquitetura e Fluxo de Decisão
+
+```mermaid
+flowchart TD
+    %% Entradas
+    subgraph IN ["1. Entrada Multimodal"]
+        IMG["🖼️ Radiografia PNG<br/>(PadToSquare + Resize 224x224)"]
+        META["📋 Metadados Clínicos<br/>(Idade / 100 + Proporção H/W)"]
+    end
+
+    %% Extração e Fusão
+    subgraph NET ["2. Rede Neural Multimodal (CardioMultiLabelCNN)"]
+        BACKBONE["🧠 Backbone Pré-treinado (ResNet34)<br/>• Fase 1 (Épocas 1-3): Congelado<br/>• Fase 2 (Épocas 4-20): Fine-tuning (layer3/4)"]
+        CONCAT(("Concatenação<br/>[feat_dim + 2]"))
+        HEAD["🎯 Camada Classificadora (Head)<br/>Linear(256) → ReLU → Dropout(0.35) → Linear(15)"]
+    end
+
+    %% Calibração
+    subgraph CAL ["3. Probabilidades e Calibração"]
+        SIG["📊 Função Sigmoide<br/>15 Probabilidades Independentes"]
+        THR["⚖️ Score Calibrado<br/>Razão = Probabilidade / Limiar da Classe"]
+    end
+
+    %% Funil Top-5 -> Top-2
+    subgraph FUNNEL ["4. Funil de Diagnóstico"]
+        TOP5["🔍 Camada Inicial: Top-5 Hipóteses<br/>(Triagem ranqueada pelo Score Calibrado)<br/>📄 detalhe_5_hipoteses_iniciais.csv"]
+        TOP2["✅ Camada Final: Top-2 Prováveis<br/>(Filtro das 2 hipóteses mais fortes)<br/>📄 diagnostico_2_hipoteses_provaveis.csv"]
+        DEC["🩺 Diagnóstico Principal (Top-1)<br/>Modo: top1_calibrado"]
+    end
+
+    %% Conexões
+    IMG --> BACKBONE
+    BACKBONE --> CONCAT
+    META --> CONCAT
+    CONCAT --> HEAD
+    HEAD --> SIG
+    SIG --> THR
+    THR --> TOP5
+    TOP5 -->|"Retém as 2 maiores razões"| TOP2
+    TOP2 --> DEC
+
+    %% Estilização
+    style IN fill:#f0f4f8,stroke:#90cdf4,stroke-width:2px
+    style NET fill:#ebf8ff,stroke:#4299e1,stroke-width:2px
+    style CAL fill:#faf5ff,stroke:#9f7aea,stroke-width:2px
+    style FUNNEL fill:#f0fff4,stroke:#48bb78,stroke-width:2px
+```
+
+---
+
+## ⚙️ Configurações Centralizadas
+
+Os parâmetros de controle ficam centralizados na primeira célula do notebook:
+
+| Parâmetro | Valor Padrão | Descrição |
+| :--- | :--- | :--- |
+| `ARQUITETURA_BACKBONE` | `"resnet34"` | Modelo base de visão (`resnet34`, `densenet121` ou `resnet18`). |
+| `LIMITE_MAXIMO_IMAGENS` | `2459` | Limite total de imagens cruzadas entre o CSV e o diretório. |
+| `MIN_SUPORTE_PATOLOGIA` | `15` | Quantidade mínima de ocorrências para uma patologia ser treinada individualmente. |
+| `USAR_POS_WEIGHT` | `True` (Teto `1.6`) | Aplica pesos na função de perda (`BCEWithLogitsLoss`) para compensar desbalanceamento de classes. |
+| `EPOCAS` / `EPOCAS_AQUECIMENTO_HEAD` | `20` / `3` | Total de épocas e épocas dedicadas apenas ao treinamento da camada final (*head*). |
+| `LR_HEAD` / `LR_FINETUNE` | `1.5e-3` / `3.5e-5` | Taxas de aprendizado (*Learning Rates*) para a Fase 1 e Fase 2, respectivamente. |
+| `BATCH_SIZE_TREINO` / `EVAL` | `64` / `128` | Tamanho dos lotes para treino e avaliação. |
+| `CACHE_IMAGENS_RAM` | `True` | Armazena imagens pré-processadas (224x224) em memória RAM para acelerar as épocas (até 5.000 imagens). |
+| `CALIBRAR_LIMIARES_POR_CLASSE` | `True` | Calcula limiares ótimos individuais por patologia na validação e aplica fatores de ajuste (`AJUSTES_LIMIAR_CLASSE`). |
+| `TOP_K_HIPOTESES_INICIAIS` | `5` | Quantidade de hipóteses levantadas na triagem inicial. |
+| `TOP_K_HIPOTESES_PROVAVEIS` | `2` | Quantidade de hipóteses finais retidas como diagnóstico provável. |
+
+---
+
+## 🧠 As Duas Camadas (Fases) de Aprendizado
+
+Para evitar a destruição dos pesos pré-treinados (*catastrophic forgetting*) logo no início do treino, o modelo utiliza uma estratégia de aprendizado progressivo em **duas fases** com agendador `CosineAnnealingLR`:
+
+### 1. Fase 1: Aquecimento da Camada Classificadora (*Head* — Épocas 1 a 3)
+* **O que acontece:** Todos os pesos do *backbone* convolucional (`ResNet34`) permanecem congelados (`requires_grad = False`).
+* **Objetivo:** Treinar exclusivamente a rede densa final (`Linear(feat_dim + 2 -> 256) -> ReLU -> Dropout(0.35) -> Linear(256 -> 15)`) com uma taxa de aprendizado mais alta (`LR_HEAD = 1.5e-3`). Isso permite que os pesos recém-inicializados se adaptem à fusão das features visuais com os metadados clínicos sem desestabilizar os filtros visuais pré-treinados.
+
+### 2. Fase 2: Ajuste Fino Profundo (*Fine-Tuning* — Épocas 4 a 20)
+* **O que acontece:** Os blocos convolucionais mais profundos do *backbone* são descongelados (`layer3` e `layer4` na ResNet; ou `denseblock4` e `norm5` na DenseNet).
+* **Objetivo:** Refinar os extratores de características visuais de alto nível especificamente para padrões radiográficos (opacidades, derrames, cardiomegalia, etc.), utilizando uma taxa de aprendizado reduzida (`LR_FINETUNE = 3.5e-5`) para ajustes suaves. Ao final de cada época, o modelo é avaliado por um **score combinado** (`35% Top-1 + 30% F1-Weighted + 35% F1-Macro`), restaurando automaticamente os pesos da melhor época (Época 12 nesta execução).
+
+---
+
+## 🎯 Funil de Diagnóstico: 5 Hipóteses Iniciais → 2 Prováveis
+
+Na etapa de inferência, o sistema não ordena as doenças apenas pela probabilidade bruta, mas sim pela **razão de calibração** ($\text{Score Calibrado} = \frac{\text{Probabilidade}}{\text{Limiar da Classe}}$). Isso evita que classes muito frequentes (como *No Finding* ou *Infiltration*) dominem sempre o topo do ranking.
+
+### Camada Inicial: Triagem de 5 Hipóteses (`TOP_K_HIPOTESES_INICIAIS = 5`)
+* O modelo calcula a probabilidade sigmoide para todas as 15 patologias e divide cada valor pelo limiar calibrado específico daquela classe.
+* As **5 patologias com maior razão acima do limiar** são selecionadas e registradas no relatório detalhado (`detalhe_5_hipoteses_iniciais.csv`), classificadas por faixa de confiança (*Alta*, *Moderada* ou *Baixa*).
+
+### Camada Final: Refinamento para 2 Hipóteses Prováveis (`TOP_K_HIPOTESES_PROVAVEIS = 2`)
+* A partir das 5 hipóteses iniciais, o funil retém apenas as **2 primeiras posições (Top-2)** como hipóteses diagnósticas prováveis.
+* **Decisão Principal:** De acordo com `MODO_DECISAO_PRINCIPAL = "top1_calibrado"`, a 1ª hipótese ranqueada assume o diagnóstico principal (ou, caso configurado como `"melhor_acima_limiar"`, seleciona entre as duas aquela com maior probabilidade absoluta que tenha superado seu limiar).
+* **Resultados Obtidos (Base de 2.459 imagens):**
+  * **Acurácia Top-1 Exata:** `46.81%` (1.151/2.459)
+  * **Acurácia Top-1 Multirrótulo:** `53.40%` (1.313/2.459)
+  * **Acurácia Top-2 (2 Prováveis):** `72.14%` (1.774/2.459)
+
+---
+
+## 📂 Arquivos Gerados na Execução
+
+Ao final do pipeline, os seguintes artefatos são exportados na pasta do projeto:
+* `cardioia_cnn_flask.pth`: Checkpoint completo contendo pesos do modelo, arquitetura, classes e limiares calibrados (pronto para deploy em API/Flask).
+* `diagnostico_2_hipoteses_provaveis_base_inicial.csv`: Resultado consolidado por imagem com as 2 hipóteses prováveis e indicadores de acerto.
+* `detalhe_5_hipoteses_iniciais.csv`: Visão granular das 5 hipóteses levantadas por exame antes do filtro Top-2.
+* `metricas_2_hipoteses_por_patologia.csv` e `matriz_confusao_2_hipoteses.csv`: Relatórios de precisão, recall, F1-score, limiar utilizado e matriz de confusão na base completa.
+* `resultados_comparativos_acuracia.csv`, `metricas_por_patologia.csv` e `matriz_confusao.csv`: Métricas referentes exclusivamente ao conjunto de validação.
+
+---
+
+## 🛠️ Requisitos e Execução
+
+```bash
