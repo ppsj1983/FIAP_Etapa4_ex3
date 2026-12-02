@@ -13,7 +13,7 @@
 - <a href="https://www.linkedin.com/in/paulo-pereira-de-souza-junior-mba-msc-0b497825/">Paulo Pereira de Souza Junior</a>
 
 ## 👨‍🎓 Apresentacao: 
-- <a href="https://youtu.be/xR4rtQ4Wquw">Video Apresentação - YOUTUBE</a>
+- <a href="https://youtu.be/ZdxVtIGDxKA">Video Apresentação - YOUTUBE</a>
 
 ## 👨‍🎓 Diretório Colab: 
 - [Abrir notebook no Google Colab](https://colab.research.google.com/drive/1hDVGVbuQr9HznkVYZgTE8u3ixuKGDiwC)
