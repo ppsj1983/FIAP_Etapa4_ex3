@@ -1,10 +1,5 @@
 # CardioIA — Treino, Calibração e Diagnóstico Top-2 (5 Hipóteses Iniciais → 2 Prováveis)
 
-![Python](https://shields.io)
-![PyTorch](https://shields.io)
-![Scikit-Learn](https://shields.io)
-![Status](https://shields.io)
-
 Este repositório contém o pipeline de visão computacional e aprendizado profundo (*Deep Learning*) em **PyTorch** para classificação multirrótulo de radiografias de tórax (baseado no dataset NIH ChestX-ray / `Data_Entry_2017.csv`). O sistema combina dados visuais das imagens com metadados clínicos (idade do paciente e proporção da imagem) para gerar hipóteses diagnósticas calibradas.
 
 > **Aviso de Governança:** Este projeto é um protótipo educacional e de apoio à decisão, não substituindo avaliação médica profissional.
