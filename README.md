@@ -28,7 +28,7 @@
 
 ## 📋 Visão Geral do Pipeline
 
-O código executa um fluxo completo dividido em 5 etapas principais:
+O código executa um fluxo completo dividido nas etapas a seguir:
 1. **Preparação e Cruzamento de Dados:** Lê o arquivo `Data_Entry_2017.csv`, cruza com as imagens `.png` disponíveis na pasta local, filtra patologias com suporte mínimo e constrói vetores binários multirrótulo para 15 classes.
 <div align="center">
   <h4>1. Identificação dos Arquivos de Imagem (<code>.png</code>)</h4>
