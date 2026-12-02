@@ -164,13 +164,17 @@ Na etapa de inferência, o sistema não ordena as doenças apenas pela probabili
 </div>
 ---
 
-## 📂 Arquivos Gerados na Execução
+## 🌐 Aplicação Web e API REST (Flask)
 
-Ao final do pipeline, os seguintes artefatos são exportados na pasta do projeto:
-* `cardioia_cnn_flask.pth`: Checkpoint completo contendo pesos do modelo, arquitetura, classes e limiares calibrados (pronto para deploy em API/Flask).
-* `diagnostico_2_hipoteses_provaveis_base_inicial.csv`: Resultado consolidado por imagem com as 2 hipóteses prováveis e indicadores de acerto.
-* `detalhe_5_hipoteses_iniciais.csv`: Visão granular das 5 hipóteses levantadas por exame antes do filtro Top-2.
-* `metricas_2_hipoteses_por_patologia.csv` e `matriz_confusao_2_hipoteses.csv`: Relatórios de precisão, recall, F1-score, limiar utilizado e matriz de confusão na base completa.
-* `resultados_comparativos_acuracia.csv`, `metricas_por_patologia.csv` e `matriz_confusao.csv`: Métricas referentes exclusivamente ao conjunto de validação.
+O arquivo `app.py` (servidor Flask) disponibiliza tanto uma **interface web interativa** para upload de radiografias quanto uma **API REST** para integração externa, utilizando o modelo treinado (`cardioia_cnn_flask.pth`) em memória.
 
+### ⚙️ Principais Recursos
+* **Processamento em Memória:** Lê as imagens enviadas (`BytesIO`, limite de até **50 MB** por lote) e aplica `PadToSquare` + redimensionamento (`224x224`) sem salvar arquivos temporários em disco.
+* **Metadados Automáticos:** Calcula automaticamente a proporção $\frac{\text{Altura}}{\text{Largura}}$ da imagem enviada e utiliza `50 anos` como padrão caso a idade do paciente não seja informada.
+* **Calibração e Funil Top-5 → Top-2:** Aplica os limiares individuais salvos no checkpoint para classificar a confiança (*Alta*, *Moderada* ou *Baixa*) e retornar as **5 hipóteses iniciais** e as **2 mais prováveis**.
+* **Aceleração de Hardware:** Detecta automaticamente `CUDA` (com suporte a `AMP`) ou executa via `CPU`.
+<div align="center">
+  <img width="1155" height="726" alt="tela_sistema" src="https://github.com/user-attachments/assets/acf69e18-5235-453f-a8cd-10488c78ae33" />
+  <br/>
+</div>
 ---
