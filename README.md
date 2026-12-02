@@ -132,6 +132,11 @@ Para evitar a destruição dos pesos pré-treinados (*catastrophic forgetting*) 
 * **O que acontece:** Os blocos convolucionais mais profundos do *backbone* são descongelados (`layer3` e `layer4` na ResNet; ou `denseblock4` e `norm5` na DenseNet).
 * **Objetivo:** Refinar os extratores de características visuais de alto nível especificamente para padrões radiográficos (opacidades, derrames, cardiomegalia, etc.), utilizando uma taxa de aprendizado reduzida (`LR_FINETUNE = 3.5e-5`) para ajustes suaves. Ao final de cada época, o modelo é avaliado por um **score combinado** (`35% Top-1 + 30% F1-Weighted + 35% F1-Macro`), restaurando automaticamente os pesos da melhor época (Época 12 nesta execução).
 
+<div align="center">
+  <img width="958" alt="Evolução do Treinamento em 20 Épocas" src="https://github.com/user-attachments/assets/3907cc61-dc61-4010-ba31-d8e8c913102d" />
+  <br/>
+</div>
+
 ---
 
 ## 🎯 Funil de Diagnóstico: 5 Hipóteses Iniciais → 2 Prováveis
@@ -141,6 +146,10 @@ Na etapa de inferência, o sistema não ordena as doenças apenas pela probabili
 ### Camada Inicial: Triagem de 5 Hipóteses (`TOP_K_HIPOTESES_INICIAIS = 5`)
 * O modelo calcula a probabilidade sigmoide para todas as 15 patologias e divide cada valor pelo limiar calibrado específico daquela classe.
 * As **5 patologias com maior razão acima do limiar** são selecionadas e registradas no relatório detalhado (`detalhe_5_hipoteses_iniciais.csv`), classificadas por faixa de confiança (*Alta*, *Moderada* ou *Baixa*).
+<div align="center">
+  <img width="824" height="395" alt="5_hipoteses" src="https://github.com/user-attachments/assets/bba5e724-5d3f-4427-9731-11bec2c806fb" />
+  <br/>
+</div>
 
 ### Camada Final: Refinamento para 2 Hipóteses Prováveis (`TOP_K_HIPOTESES_PROVAVEIS = 2`)
 * A partir das 5 hipóteses iniciais, o funil retém apenas as **2 primeiras posições (Top-2)** como hipóteses diagnósticas prováveis.
@@ -149,7 +158,10 @@ Na etapa de inferência, o sistema não ordena as doenças apenas pela probabili
   * **Acurácia Top-1 Exata:** `46.81%` (1.151/2.459)
   * **Acurácia Top-1 Multirrótulo:** `53.40%` (1.313/2.459)
   * **Acurácia Top-2 (2 Prováveis):** `72.14%` (1.774/2.459)
-
+<div align="center">
+  <img width="837" height="315" alt="2_hipoteses" src="https://github.com/user-attachments/assets/d7812710-a0ed-4571-91f1-a091954619f2" />
+  <br/>
+</div>
 ---
 
 ## 📂 Arquivos Gerados na Execução
