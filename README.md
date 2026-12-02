@@ -16,7 +16,7 @@
 - <a href="https://youtu.be/xR4rtQ4Wquw">Video Apresentação - YOUTUBE</a>
 
 ## 👨‍🎓 Diretório Colab: 
-- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulo/cardio-ia/blob/main/cardioia_treino.ipynb)
+- [Abrir notebook no Google Colab](https://colab.research.google.com/drive/1hDVGVbuQr9HznkVYZgTE8u3ixuKGDiwC)
 
 ## 👩🏻‍💻 CardioIA para a análise de dados médicos com da Visão Computacional, desenvolver um protótipo capaz de transformar imagens médicas simuladas em informações interpretáveis, auxiliando a tomada de decisão clínica. Utilização de redes neurais convolucionais (CNNs), pré-processamento e classificação de imagens, aplicadas em um contexto realista de apoio à saúde.
 
