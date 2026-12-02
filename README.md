@@ -7,7 +7,7 @@
 <br>
 
 # 🎓 Graduação ON em Inteligência Artificial  
-## 📚  CHALLENGE INTELLIWAY
+## 📚  Visão Computacional na Clínica
 
 ## 👨‍🎓 Integrantes: 
 - <a href="https://www.linkedin.com/in/paulo-pereira-de-souza-junior-mba-msc-0b497825/">Paulo Pereira de Souza Junior</a>
@@ -15,13 +15,10 @@
 ## 👨‍🎓 Apresentacao: 
 - <a href="https://youtu.be/xR4rtQ4Wquw">Video Apresentação - YOUTUBE</a>
 
-## 👩🏻‍💻 CO objetivo deste Challenge é desenvolver um serviço de segurança, independente e consumido por API, capaz de detectar tentativas de prompt injection em Português do Brasil e devolver uma decisão clara para o sistema que o consulta
+## 👩🏻‍💻 CardioIA para a análise de dados médicos com da Visão Computacional, desenvolver um protótipo capaz de transformar imagens médicas simuladas em informações interpretáveis, auxiliando a tomada de decisão clínica. Utilização de redes neurais convolucionais (CNNs), pré-processamento e classificação de imagens, aplicadas em um contexto realista de apoio à saúde.
 
-## 👩🏻‍💻 Linha de Pesquisa: Segurança de IA
+## 👩🏻‍💻 Linha de Pesquisa: Fase 4 - Superando Limites: Era da Mobilidade e Visão Inteligente
  
-## 👩🏻‍💻 Sprint 2,  deverá ser entregue a segunda etapa do projeto, correspondente à construção do motor de detecção e da primeira versão da API. O objetivo desta entrega é demonstrar que o grupo transformou o planejamento da Sprint 1 em um motor treinado, avaliado e consumível por API, com evidências mensuráveis de desempenho em PT-BR.
-
-
 # CardioIA — Treino, Calibração e Diagnóstico Top-2 (5 Hipóteses Iniciais → 2 Prováveis)
 
 ---
