@@ -27,6 +27,13 @@
 
 O código executa um fluxo completo dividido em 5 etapas principais:
 1. **Preparação e Cruzamento de Dados:** Lê o arquivo `Data_Entry_2017.csv`, cruza com as imagens `.png` disponíveis na pasta local, filtra patologias com suporte mínimo e constrói vetores binários multirrótulo para 15 classes.
+<div align="center">
+  <h4>1. Identificação dos Arquivos de Imagem (<code>.png</code>)</h4>
+  <img width="715" alt="id_imagens" src="https://github.com/user-attachments/assets/b0c2bf36-0e08-4b74-939d-f12d7a5fe3af" />
+  <br/><br/>
+  <h4>2. Resultado do Merge com o DataFrame (<code>2.459 linhas x 11 colunas</code>)</h4>
+  <img width="100%" alt="merge_data_frame_imagens" src="https://github.com/user-attachments/assets/48496e35-3d07-48f0-b75c-86fe260e3408" />
+</div>
 2. **Prevenção de Vazamento de Dados (*Data Leakage*):** Utiliza `GroupShuffleSplit` agrupado por `paciente_numero` (80% treino / 20% validação), garantindo que exames do mesmo paciente não apareçam simultaneamente no treino e na validação.
 3. **Arquitetura Multimodal (CNN + Metadados):** Extrai características visuais via *backbone* pré-treinado (`resnet34`, `densenet121` ou `resnet18`) e concatena com metadados normalizados (`idade` e `proporção`) antes da camada classificadora.
 4. **Treinamento em Duas Fases e Calibração:** Treina a rede em duas etapas (aquecimento da *head* + *fine-tuning* fino) e otimiza limiares de decisão individuais por patologia com base no F1-Score.
